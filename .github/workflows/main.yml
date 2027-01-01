@@ -21,7 +21,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-          cache: 'pip'
 
       # 3. Install FFmpeg (wajib untuk MoviePy)
       - name: Install FFmpeg
@@ -33,18 +32,25 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install icrawler moviepy Pillow
+          pip install icrawler moviepy Pillow numpy
 
       # 5. Jalankan script
       - name: Build video
-        run: python buat_video_otomatis.py
+        run: |
+          python buat_video_otomatis.py
+          echo "=== ISI ROOT ==="
+          ls -lh *.mp4 2>/dev/null || true
+          echo "=== ISI output_videos ==="
+          ls -lh output_videos/ 2>/dev/null || true
 
-      # 6. Upload semua video hasil (video_*.mp4) sebagai artifact
+      # 6. Upload semua video hasil sebagai artifact
       - name: Upload videos
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: video-keyword
-          path: video_*.mp4
+          path: |
+            output_videos/video_*.mp4
+            video_*.mp4
           retention-days: 7
           if-no-files-found: warn
